@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basira — Python desktop automation for Windows</title>
+<meta name="description" content="Build Windows automations in Python with screen capture, motion heatmaps, local OCR, object detection and Win32 input. Try the interactive demo and 24 examples.">
+<link rel="canonical" href="https://theomgdev.github.io/basira/">
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<meta property="og:title" content="Basira · Automate what you see">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theomgdev.github.io/basira/">
+<meta property="og:description" content="A Python library for Windows desktop automation with motion maps, local vision and OCR.">
+<meta name="theme-color" content="#f8f8f6">
+<link rel="stylesheet" href="./style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Basira","url":"https://theomgdev.github.io/basira/","codeRepository":"https://github.com/theomgdev/basira","programmingLanguage":"Python","runtimePlatform":"Windows","license":"https://github.com/theomgdev/basira/blob/main/LICENSE","author":{"@type":"Person","name":"Cahit Karahan"}}</script>
+<script src="./demo.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="./"><img src="mark.svg" width="38" height="38" alt="">Basira</a>
+<a href="#recipes">Recipes</a><a href="https://github.com/theomgdev/basira/wiki">Docs</a><a class="wide" href="https://github.com/theomgdev/basira/discussions">Community</a>
+<a class="git" href="https://github.com/theomgdev/basira">GitHub ↗</a></nav></header>
+<main id="main">
+<section class="wrap hero">
+<div class="intro">
+<a class="release" href="https://github.com/theomgdev/basira/releases"><i></i> v0.2.0 &nbsp; / &nbsp; Motion maps ↗</a>
+<h1>Automate<br>what you <em>see.</em></h1>
+<p>Build Windows automations in Python. Find objects by name, read text and focus on the parts of the screen that change.</p>
+<div class="buttons"><a class="primary" href="#start">Get started <span>↓</span></a><a href="#recipes">Explore recipes</a></div>
+<div class="meta">Python 3.9+ &nbsp; · &nbsp; Windows &nbsp; · &nbsp; MIT</div>
+</div>
+<div class="lab">
+<div class="controls"><div role="group" aria-label="Demo mode">
+<button data-mode="Vision" aria-pressed="true">Vision</button>
+<button data-mode="OCR" aria-pressed="false">OCR</button>
+<button data-mode="Motion" aria-pressed="false">Motion</button>
+</div><button id="pause">Pause</button></div>
+<canvas width="720" height="432" aria-label="Illustrated parcels moving on a conveyor. Switch modes to see simulated detection, text boxes or computed tile activity."></canvas>
+<div class="sample"><code id="call">auto.see("box")</code><span id="out">box</span></div>
+<div class="under"><span id="hint">Simulated detection on a sample scene</span><label for="speed">Speed</label><input id="speed" type="range" min="0" max="3" step=".25" value="1"></div>
+</div>
+</section>
+<section class="start" id="start"><div class="wrap two">
+<div><div class="eyebrow">01 / Quickstart</div>
+<h2>Start with pixels.</h2>
+<p>Run the install command in a Windows terminal with Git and Python. Then try the Python snippet while scrolling a window in the top left of your screen.</p>
+<p>The core uses NumPy. Add the OCR or vision extra when you need local models. First use may download weights.</p>
+<a class="inline" href="https://github.com/theomgdev/basira/wiki/Quickstart">Full setup guide ↗</a></div>
+<div class="terminal">
+<div class="bar"><label for="extra">Install</label><select id="extra"><option value="">Core</option><option value="[ocr]">OCR</option><option value="[vision]">Vision</option><option value="[all]">All extras</option></select><button data-copy="install">Copy</button></div>
+<pre id="install">python -m pip install "basira @ git+https://github.com/theomgdev/basira.git"</pre>
+<div class="bar">Python<button data-copy="snippet">Copy</button></div>
+<pre id="snippet"><b>from</b> basira <b>import</b> auto
+
+area = (0, 0, 800, 480)
+watch = auto.motion(area).sample(frames=24)
+print(watch.regions(<i>"hot"</i>))
+watch.show()
+auto.wait(2.1)</pre>
+</div></div></section>
+<section class="wrap cookbook" id="recipes">
+<div class="eyebrow">02 / Cookbook</div>
+<h2>What do you want to build?</h2>
+<p>24 Python recipes. Offline examples use generated data. Live examples inspect your desktop. AI examples use optional local models.</p>
+<div class="filters"><div role="group" aria-label="Filter recipes"><button data-filter="All" aria-pressed="true">All</button><button data-filter="Offline" aria-pressed="false">Offline</button><button data-filter="Live" aria-pressed="false">Live</button><button data-filter="AI" aria-pressed="false">AI</button></div>
+<input type="search" aria-label="Search recipes" placeholder="Search recipes"></div>
+<small id="count" role="status"></small>
+<ul id="list"><li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/heatmap.py"><span>Offline</span>See three activity levels in a simulated dashboard<b aria-hidden="true">↗</b></a></li>
+<li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/hud.py"><span>Offline</span>Ignore persistent UI even when it flashes<b aria-hidden="true">↗</b></a></li>
+<li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/ranking.py"><span>Offline</span>Prefer a moving candidate without removing quiet ones<b aria-hidden="true">↗</b></a></li>
+<li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/idle_gate.py"><span>Offline</span>Count avoided model calls after an animation stops<b aria-hidden="true">↗</b></a></li>
+<li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/tune.py"><span>Offline</span>Compare fast and slow fading after one pulse<b aria-hidden="true">↗</b></a></li>
+<li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/quiet_layout.py"><span>Offline</span>Find space to place a non-obstructing annotation<b aria-hidden="true">↗</b></a></li>
+<li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/tiny_signal.py"><span>Offline</span>Recover a one-pixel status light with stride one<b aria-hidden="true">↗</b></a></li>
+<li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/colors.py"><span>Offline</span>Measure progress by filled pixels in a bounded strip<b aria-hidden="true">↗</b></a></li>
+<li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/line_items.py"><span>Offline</span>Locate a word within a merged OCR line<b aria-hidden="true">↗</b></a></li>
+<li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/letter_sort.py"><span>Offline</span>Split grouped OCR letters and order their boxes<b aria-hidden="true">↗</b></a></li>
+<li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/candidates.py"><span>Offline</span>Disambiguate a thumbnail and a full preview<b aria-hidden="true">↗</b></a></li>
+<li data-group="Offline"><a href="https://github.com/theomgdev/basira/blob/main/recipes/path_preview.py"><span>Offline</span>Inspect a repeatable pointer path without moving the mouse<b aria-hidden="true">↗</b></a></li>
+<li data-group="Live"><a href="https://github.com/theomgdev/basira/blob/main/recipes/monitor.py"><span>Live</span>Inspect display geometry and DPI mode<b aria-hidden="true">↗</b></a></li>
+<li data-group="Live"><a href="https://github.com/theomgdev/basira/blob/main/recipes/palette.py"><span>Live</span>Sample a colour at the pointer and count nearby matches<b aria-hidden="true">↗</b></a></li>
+<li data-group="Live"><a href="https://github.com/theomgdev/basira/blob/main/recipes/window_grid.py"><span>Live</span>Group visible windows by process without logging titles<b aria-hidden="true">↗</b></a></li>
+<li data-group="Live"><a href="https://github.com/theomgdev/basira/blob/main/recipes/coordinate_check.py"><span>Live</span>Round-trip a client point on a scaled display<b aria-hidden="true">↗</b></a></li>
+<li data-group="Live"><a href="https://github.com/theomgdev/basira/blob/main/recipes/settle.py"><span>Live</span>Bound the wait for a panel to stop changing<b aria-hidden="true">↗</b></a></li>
+<li data-group="Live"><a href="https://github.com/theomgdev/basira/blob/main/recipes/watch_window.py"><span>Live</span>Follow the foreground window and summarize activity<b aria-hidden="true">↗</b></a></li>
+<li data-group="Live"><a href="https://github.com/theomgdev/basira/blob/main/recipes/overlay.py"><span>Live</span>Show a temporary heatmap over the top left of the desktop<b aria-hidden="true">↗</b></a></li>
+<li data-group="Live"><a href="https://github.com/theomgdev/basira/blob/main/recipes/change_log.py"><span>Live</span>Emit an event only on the leading edge of activity<b aria-hidden="true">↗</b></a></li>
+<li data-group="AI"><a href="https://github.com/theomgdev/basira/blob/main/recipes/status_ocr.py"><span>AI</span>Read a changing status label without a second capture<b aria-hidden="true">↗</b></a></li>
+<li data-group="AI"><a href="https://github.com/theomgdev/basira/blob/main/recipes/vision_focus.py"><span>AI</span>Find a moving object with one padded crop per update<b aria-hidden="true">↗</b></a></li>
+<li data-group="AI"><a href="https://github.com/theomgdev/basira/blob/main/recipes/fallback.py"><span>AI</span>Recheck the whole panel periodically for stationary objects<b aria-hidden="true">↗</b></a></li>
+<li data-group="AI"><a href="https://github.com/theomgdev/basira/blob/main/recipes/review.py"><span>AI</span>Preview OCR targets without clicking<b aria-hidden="true">↗</b></a></li></ul>
+<button id="more" hidden>Show all recipes ↓</button>
+</section>
+<section class="community"><div class="wrap two">
+<div><div class="eyebrow">03 / Community</div><h2>Build with us.</h2><p>Share a script, ask a question or help shape the next release. English and Turkish are welcome.</p></div>
+<div class="links"><a href="https://github.com/theomgdev/basira/wiki/Motion">Tune motion maps ↗</a><a href="https://github.com/theomgdev/basira/discussions">Join Discussions ↗</a><a href="https://github.com/theomgdev/basira/blob/main/CONTRIBUTING.md">Contribute to Basira ↗</a></div>
+</div></section>
+</main>
+<footer class="wrap"><a class="brand" href="./"><img src="mark.svg" width="30" height="30" alt="">Basira</a><a href="https://github.com/theomgdev/basira/blob/main/LICENSE">MIT license</a><a href="https://github.com/theomgdev/basira/blob/main/SECURITY.md">Security</a><a href="https://github.com/theomgdev">Cahit Karahan ↗</a></footer>
+</body></html>

@@ -1,0 +1,47 @@
+name: Website
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'scripts/check_site.py', 'recipes/**', '.github/workflows/site.yml']
+  pull_request:
+    paths: ['site/**', 'scripts/check_site.py', 'recipes/**', '.github/workflows/site.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node --check site/demo.js
+      - run: python3 scripts/check_site.py
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    concurrency: publish-website
+    permissions:
+      contents: write
+      pages: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish only the site tree to the Pages branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin web:refs/remotes/origin/web
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$(git rev-parse HEAD:site)" != "$(git rev-parse origin/web^{tree})" ]; then
+            commit=$(git commit-tree HEAD:site -p origin/web -m "Publish site from $GITHUB_SHA")
+            git push origin "$commit:refs/heads/web"
+          elif [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            exit 0
+          fi
+          # Token-authenticated pushes do not trigger legacy Pages builds.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
