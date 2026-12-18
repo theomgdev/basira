@@ -235,7 +235,7 @@ class Vision:
         except ImportError as e:
             raise VisionUnavailable(
                 "Open-vocabulary vision needs Ultralytics:\n"
-                "    pip install 'basira[vision]'\n"
+                "    pip install '.[vision]'  (in the Basira checkout)\n"
                 "or  pip install 'ultralytics>=8.4.0'\n"
                 "The rest of basira (pixels, input, windows) works without it."
             ) from e
@@ -325,7 +325,7 @@ class Vision:
                region: Region | tuple | None = None) -> DetectionSet:
         """Run detection over a frame (or a sub-region of it).
 
-        Cached on (frame.seq, region, prompt-set, confidence): asking about a
+        Cached on (frame identity, region, prompt-set, confidence): asking about a
         second object in the same frame costs nothing. Passing `prompts=None`
         uses the prompt-free checkpoint and its built-in 4,585-name vocabulary,
         which is how you explore a screen you have no words for yet.
@@ -337,7 +337,7 @@ class Vision:
         if pkey is not None and not pkey:
             raise ValueError("prompts was empty; pass None for prompt-free mode")
 
-        ckey = (frame.seq, frame.source, sub, pkey, round(conf, 3))
+        ckey = (frame._cache_token, sub, pkey, conf)
         hit = self._cache.get(ckey)
         if hit is not None:
             return hit

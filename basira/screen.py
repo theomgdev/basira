@@ -78,7 +78,7 @@ class Frame:
     single vectorised compare over the raw buffer anyway.
     """
 
-    __slots__ = ("_bgra", "_u32", "origin", "width", "height", "timestamp", "seq", "source")
+    __slots__ = ("_bgra", "_u32", "origin", "width", "height", "timestamp", "seq", "source", "_cache_token")
 
     def __init__(self, bgra: np.ndarray, origin: Point, timestamp: float, seq: int, source: str):
         self._bgra = bgra
@@ -86,6 +86,8 @@ class Frame:
         self.origin = origin
         self.height, self.width = bgra.shape[0], bgra.shape[1]
         self.timestamp = timestamp
+        # Replays and independent Screen instances can reuse sequence numbers.
+        self._cache_token = object()
         self.seq = seq
         self.source = source
 

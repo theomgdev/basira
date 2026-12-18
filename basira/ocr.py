@@ -311,7 +311,7 @@ class OCR:
         except ImportError as e:
             raise OCRUnavailable(
                 "Screen OCR needs RapidOCR + ONNX Runtime:\n"
-                "    pip install 'basira[ocr]'\n"
+                "    pip install '.[ocr]'  (in the Basira checkout)\n"
                 "or  pip install 'rapidocr>=3.0.0' onnxruntime"
             ) from e
 
@@ -411,7 +411,7 @@ class OCR:
         conf = self.confidence if confidence is None else confidence
         sub = None if region is None else Region(*region)
 
-        ckey = (frame.seq, frame.source, sub, use_lang, use_tier)
+        ckey = (frame._cache_token, sub, use_lang, use_tier, conf)
         hit = self._cache.get(ckey)
         if hit is not None:
             return hit

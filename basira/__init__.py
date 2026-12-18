@@ -37,6 +37,7 @@ from . import clipboard
 from . import humanize as _h
 from .humanize import CAREFUL, FAST, INSTANT, NATURAL, Profile
 from .keyboard import KEYS, Keyboard
+from .motion import MotionMap
 from .mouse import Clock, InputBlocked, Mouse, _clock
 from .ocr import OCR, OCRUnavailable, TextHit, TextSet
 from .overlay import Overlay, flash as _flash, hide as _hide, overlay, show as _show
@@ -45,7 +46,7 @@ from .vision import (Detection, DetectionSet, Vision, VisionUnavailable)
 from .window import (Window, active_window, all_windows, find_window,
                      find_windows, wait_for_window, window_at)
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def _looks_like_colour(value) -> bool:
@@ -554,6 +555,10 @@ class Auto:
         _flash(items, seconds=seconds, **kw)
 
     # ---------------------------------------------------------------- screen #
+    def motion(self, within=None, **options) -> MotionMap:
+        """Watch the desktop, a rectangle or a visible Window. Call update() or sample()."""
+        return MotionMap(within, source=self, **options)
+
     def grab(self, region=None) -> Frame:
         """A fresh frame. Costs one compositor frame."""
         return self.screen.grab(region)
@@ -680,7 +685,7 @@ auto = Auto()
 __all__ = [
     "auto", "Auto", "Timeout", "NotFound", "InputBlocked",
     "VisionUnavailable", "OCRUnavailable",
-    "Frame", "Point", "Region", "Screen", "Window",
+    "MotionMap", "Frame", "Point", "Region", "Screen", "Window",
     "Detection", "DetectionSet", "Vision",
     "TextHit", "TextSet", "OCR",
     "Mouse", "Keyboard", "Clock", "Profile", "clipboard",
