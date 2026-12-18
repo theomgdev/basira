@@ -1,5 +1,7 @@
 # Basira · بصيرة
 
+[![Basira — Automate what you see. Open the interactive demo.](https://theomgdev.github.io/basira/social.png)](https://theomgdev.github.io/basira/)
+
 **Python desktop automation for Windows.** Locate objects by name, read visible text, watch what changes and control applications from one API.
 
 [![Windows CI](https://github.com/theomgdev/basira/actions/workflows/ci.yml/badge.svg)](https://github.com/theomgdev/basira/actions/workflows/ci.yml)
@@ -57,6 +59,7 @@ for _ in range(30):
 - **Prefer motion softly** with `watch.rank(detections, bias=0.6)`. Quiet candidates stay eligible.
 - **Control the geometry** with `watch.mask("low")`, `watch.regions("static")`, `watch.allows(hit, "hot")` or `watch.heat`. Exclusions remove intersecting tiles. A crop may still include gaps.
 - **Follow a window** with `auto.motion(window)`. Check that the window exists first. Passing None selects the desktop.
+- **Reserve the bottom centre** with `auto.motion(window, exclude_relative=[(.4, .6, .2, .4)])`. The exclusion follows the window across moves and resizes.
 
 Motion measures pixel changes. It cannot identify an avatar or guarantee a safe click. [Tuning, replay and benchmarks](https://github.com/theomgdev/basira/wiki/Motion) · [Periodic rechecks](recipes/fallback.py)
 

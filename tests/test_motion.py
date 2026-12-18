@@ -37,6 +37,19 @@ class MotionTests(unittest.TestCase):
         self.assertIsNone(self.m.frame)
         self.assertEqual(self.m.score((1, 10)), 0)
 
+    def test_relative_mask_tracks_resize_and_translation(self):
+        m = MotionMap(tile=10, exclude_relative=[(0.1, 0, 0.2, 1)])
+        for width, x in [(100, -80), (200, 40)]:
+            a = np.zeros((20, width, 4), np.uint8)
+            m.update(frame(a, x))
+            self.assertFalse(m.ready)
+            m.update(frame(a + 255, x))
+            self.assertFalse(m.allows((x + width // 5, 12)))
+            self.assertTrue(m.allows((x + width * 3 // 10, 12)))
+            self.assertTrue(m.allows((x, 12)))
+        with self.assertRaises(ValueError):
+            MotionMap(exclude_relative=[(0.8, 0, 0.4, 1)])
+
     def test_edge_and_merge(self):
         self.m.update(frame(self.b))
         self.assertEqual(

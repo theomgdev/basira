@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import time
 from typing import TYPE_CHECKING, Iterable
 
@@ -25,7 +26,7 @@ class MotionMap:
     """Track a grid of recent change scores. No threads or background capture.
 
     Use auto.motion(region) for live capture, or MotionMap().update(frame) for
-    replay. All coordinates, including exclusions, are absolute screen pixels.
+    replay. Coordinates are absolute pixels except for exclude_relative.
     History resets on a geometry change. Time is measured in updates.
     """
 
@@ -41,6 +42,7 @@ class MotionMap:
         quiet: float = 0.04,
         hot: float = 0.35,
         exclude: Iterable[Region] = (),
+        exclude_relative: Iterable[tuple[float, float, float, float]] = (),
         source: Auto | None = None,
     ):
         if not (
@@ -61,6 +63,12 @@ class MotionMap:
         self.alpha, self.coverage = alpha, coverage
         self.quiet, self.hot = quiet, hot
         self.exclude = tuple(map(_rect, exclude))
+        self.exclude_relative = tuple(tuple(r) for r in exclude_relative)
+        for x, y, w, h in self.exclude_relative:
+            if not (0 <= x < x + w <= 1 and 0 <= y < y + h <= 1):
+                raise ValueError(
+                    "relative rectangles must fit in [0, 1] with positive size"
+                )
         self._source = source
         self.reset()
 
@@ -84,6 +92,16 @@ class MotionMap:
         if self._source is None:
             raise RuntimeError("use auto.motion() for capture, OCR or vision")
         return self._source
+
+    def _exclusions(self, bounds):
+        yield from self.exclude
+        for x, y, w, h in self.exclude_relative:
+            # Round outwards, compensating for e.g. (0.1 + 0.2) * 100.
+            left = math.floor(round(x * bounds.width, 9))
+            top = math.floor(round(y * bounds.height, 9))
+            right = math.ceil(round((x + w) * bounds.width, 9))
+            bottom = math.ceil(round((y + h) * bounds.height, 9))
+            yield Region(bounds.x + left, bounds.y + top, right - left, bottom - top)
 
     def update(self, frame: Frame | None = None) -> MotionMap:
         """Capture once or consume a supplied frame, returning this map."""
@@ -115,7 +133,7 @@ class MotionMap:
             xs = np.arange(0, bounds.width, t) + bounds.x
             ys = np.arange(0, bounds.height, t)[:, None] + bounds.y
             self._valid = np.ones((len(ys), len(xs)), dtype=bool)
-            for r in self.exclude:
+            for r in self._exclusions(bounds):
                 # A clipped edge tile must not extend beyond the frame.
                 self._valid &= ~(
                     (xs < r.x + r.width)

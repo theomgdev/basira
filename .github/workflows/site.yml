@@ -40,8 +40,25 @@ jobs:
           if [ "$(git rev-parse HEAD:site)" != "$(git rev-parse origin/web^{tree})" ]; then
             commit=$(git commit-tree HEAD:site -p origin/web -m "Publish site from $GITHUB_SHA")
             git push origin "$commit:refs/heads/web"
-          elif [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            commit=$(git rev-parse origin/web)
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          else
             exit 0
           fi
-          # Token-authenticated pushes do not trigger legacy Pages builds.
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          # Wait for this branch revision, not an earlier successful deployment.
+          for attempt in {1..36}; do
+            read -r revision status < <(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.commit,.status] | @tsv')
+            if [ "$revision" = "$commit" ]; then
+              case "$status" in
+                built) exit 0 ;;
+                errored) exit 1 ;;
+              esac
+            elif [ "$attempt" = 6 ]; then
+              # Some token-authenticated pushes do not start Pages automatically.
+              gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+            fi
+            sleep 5
+          done
+          echo "::error::Timed out waiting for Pages build $commit"
+          exit 1

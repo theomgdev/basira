@@ -110,7 +110,7 @@ function draw(advance) {
     parcel(x,id);
     if(Math.abs(x-268)<nearest){nearest=Math.abs(x-268);target=x;index=id;}
   }
-  if(advance)measure();
+  if(advance && mode==="Motion")measure();
   const code=["A-12","B-04","C-18"][index];
   let result;
   if(mode==="Motion"){
@@ -130,8 +130,10 @@ function draw(advance) {
   }
   if($("#out").textContent!==result)$("#out").textContent=result;
 }
+let onScreen = true;
+new IntersectionObserver(([entry]) => {onScreen=entry.isIntersecting;}).observe(canvas);
 function tick(now) {
-  if(now-lastTick>=50){
+  if(onScreen && now-lastTick>=50 && (!paused || (mode==="Motion" && heat.some(v=>v>=.04)))){
     if(!paused)distance+=Math.min(100,now-lastTick)*.075*Number($("#speed").value);
     draw(true);
     lastTick=now;
@@ -142,6 +144,7 @@ function select(button,group) {
   all(group).forEach(item=>item.setAttribute("aria-pressed",String(button===item)));
 }
 all("[data-mode]").forEach(button=>button.onclick=()=>{
+  if(mode!==button.dataset.mode){previous=null;heat.fill(0);}
   mode=button.dataset.mode;
   select(button,"[data-mode]");
   $("#call").textContent={Vision:'auto.see("box")',OCR:"auto.read().texts()",Motion:'watch.regions("hot")'}[mode];
@@ -184,7 +187,7 @@ function filter(){
     if(match)n++;
     item.hidden=!match||(!expanded&&n>8);
   }
-  $("#count").textContent=n ? n+" matching recipes" : "No matches. Try a different keyword or category.";
+  $("#count").textContent=n ? n+" matching recipe"+(n===1?"":"s") : "No matches. Try a different keyword or category.";
   $("#more").hidden=n<=8;
   $("#more").textContent=expanded?"Show fewer ↑":"Show all "+n+" ↓";
 }

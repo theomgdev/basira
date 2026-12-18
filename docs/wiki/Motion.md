@@ -52,7 +52,10 @@ for area in m.regions("active"):
 | coverage | 0.25 | Fraction of changed samples that saturates a tile for this update. Lower for thin text. |
 | alpha | 0.2 | Fraction of the newest observation blended in per update. Higher reacts and fades faster. |
 | quiet / hot | 0.04 / 0.35 | Static below quiet, low from quiet up to hot, hot at or above hot. Active combines low and hot. |
-| exclude | empty | Absolute screen rectangles. Every intersecting tile is excluded, even from static results. Rebuild for moving window-relative exclusions. |
+| exclude | empty | Absolute screen rectangles. Every intersecting tile is excluded, even from static results. |
+| exclude_relative | empty | Fractions of the watched area, in left, top, width, height order. These follow a moving or resized window. |
+
+For instance, `auto.motion(window, exclude_relative=[(.4, .6, .2, .4)])` reserves the bottom centre of a visible window. This covers the central 20% of its width over the bottom 40% of its height. Use smaller tiles for tighter edges.
 
 Each tile uses `min(1, changed_fraction / coverage)`, smoothed from zero. The first frame establishes a baseline. Before two samples every mask is empty. `heat` returns a copy. Use `mask(kind)` to distinguish excluded tiles from quiet ones. `show(seconds=2)` tints static blue, low amber and hot red. Hide it before sampling again.
 
