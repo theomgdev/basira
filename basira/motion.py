@@ -1,4 +1,5 @@
 """Opt-in temporal attention for live screens and recorded BGRA frames."""
+
 from __future__ import annotations
 
 import time
@@ -28,18 +29,34 @@ class MotionMap:
     History resets on a geometry change. Time is measured in updates.
     """
 
-    def __init__(self, within=None, *, tile: int = 32, stride: int = 2,
-                 tolerance: int = 12, alpha: float = 0.2, coverage: float = 0.25,
-                 quiet: float = 0.04, hot: float = 0.35,
-                 exclude: Iterable[Region] = (), source: Auto | None = None):
-        if not (isinstance(tile, int) and isinstance(stride, int)
-                and 1 <= stride <= tile and tile % stride == 0):
+    def __init__(
+        self,
+        within=None,
+        *,
+        tile: int = 32,
+        stride: int = 2,
+        tolerance: int = 12,
+        alpha: float = 0.2,
+        coverage: float = 0.25,
+        quiet: float = 0.04,
+        hot: float = 0.35,
+        exclude: Iterable[Region] = (),
+        source: Auto | None = None,
+    ):
+        if not (
+            isinstance(tile, int)
+            and isinstance(stride, int)
+            and 1 <= stride <= tile
+            and tile % stride == 0
+        ):
             raise ValueError("stride must be positive and divide tile evenly")
         if not isinstance(tolerance, int) or not 0 <= tolerance <= 255:
             raise ValueError("tolerance must be an integer in [0, 255]")
         if not (0 < alpha <= 1 and 0 < coverage <= 1 and 0 < quiet < hot <= 1):
             raise ValueError("need 0 < alpha, coverage <= 1 and 0 < quiet < hot <= 1")
-        self.within = within if within is None or isinstance(within, Window) else _rect(within)
+        self.within = (
+            within if within is None or isinstance(within, Window) else _rect(within)
+        )
         self.tile, self.stride, self.tolerance = tile, stride, tolerance
         self.alpha, self.coverage = alpha, coverage
         self.quiet, self.hot = quiet, hot
@@ -81,8 +98,11 @@ class MotionMap:
         bounds = _rect((*frame.origin, frame.width, frame.height))
         if scope is not None and scope != bounds:
             x, y = scope.x - bounds.x, scope.y - bounds.y
-            if (min(x, y) < 0 or x + scope.width > bounds.width
-                    or y + scope.height > bounds.height):
+            if (
+                min(x, y) < 0
+                or x + scope.width > bounds.width
+                or y + scope.height > bounds.height
+            ):
                 raise ValueError("frame does not contain the entire watched region")
             frame, bounds = frame.crop(scope), scope
 
@@ -97,19 +117,27 @@ class MotionMap:
             self._valid = np.ones((len(ys), len(xs)), dtype=bool)
             for r in self.exclude:
                 # A clipped edge tile must not extend beyond the frame.
-                self._valid &= ~((xs < r.x + r.width) & (np.minimum(xs + t, bounds.x + bounds.width) > r.x)
-                                 & (ys < r.y + r.height) & (np.minimum(ys + t, bounds.y + bounds.height) > r.y))
+                self._valid &= ~(
+                    (xs < r.x + r.width)
+                    & (np.minimum(xs + t, bounds.x + bounds.width) > r.x)
+                    & (ys < r.y + r.height)
+                    & (np.minimum(ys + t, bounds.y + bounds.height) > r.y)
+                )
             self._heat = np.zeros(self._valid.shape, dtype=np.float32)
             h, w = pixels.shape[:2]
             self._rows = np.arange(0, h, t // step)
             self._cols = np.arange(0, w, t // step)
-            counts = np.outer(np.diff(self._rows, append=h), np.diff(self._cols, append=w))
+            counts = np.outer(
+                np.diff(self._rows, append=h), np.diff(self._cols, append=w)
+            )
             self._scale = 1.0 / (counts * self.coverage)
         else:
             # Ignore GDI's undefined alpha and avoid uint8 subtraction wrap.
             delta = np.abs(pixels - self._previous)
-            changed = np.maximum(np.maximum(delta[..., 0], delta[..., 1]),
-                                 delta[..., 2]) > self.tolerance
+            changed = (
+                np.maximum(np.maximum(delta[..., 0], delta[..., 1]), delta[..., 2])
+                > self.tolerance
+            )
             sums = np.add.reduceat(changed, self._rows, axis=0)
             counts = np.add.reduceat(sums, self._cols, axis=1)
             activity = np.minimum(1.0, counts * self._scale)
@@ -147,8 +175,12 @@ class MotionMap:
     def _box(self, left, top, right, bottom, pad=0):
         r, t = self.bounds, self.tile
         x, y = max(0, left * t - pad), max(0, top * t - pad)
-        return Region(r.x + x, r.y + y, min(r.width, right * t + pad) - x,
-                      min(r.height, bottom * t + pad) - y)
+        return Region(
+            r.x + x,
+            r.y + y,
+            min(r.width, right * t + pad) - x,
+            min(r.height, bottom * t + pad) - y,
+        )
 
     def regions(self, kind: str = "active") -> list[Region]:
         """Exact non-overlapping rectangles, merging equal runs vertically."""
@@ -172,8 +204,9 @@ class MotionMap:
         ys, xs = np.nonzero(self.mask(kind))
         if not len(xs):
             return None
-        return self._box(int(xs.min()), int(ys.min()), int(xs.max()) + 1,
-                         int(ys.max()) + 1, padding)
+        return self._box(
+            int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1, padding
+        )
 
     def _index(self, target):
         x, y = getattr(target, "center", target)
@@ -205,21 +238,33 @@ class MotionMap:
             if i is not None and mask[i]:
                 weight = 1 - bias + bias * float(self._heat[i])
                 candidates.append((hit.confidence * weight, hit))
-        return [hit for _, hit in sorted(candidates, key=lambda pair: pair[0], reverse=True)]
+        return [
+            hit for _, hit in sorted(candidates, key=lambda pair: pair[0], reverse=True)
+        ]
 
-    def look(self, prompts: Iterable[str] | str | None = None, *, kind="active",
-             padding=32, bias=0.7, confidence=None) -> list[Detection]:
+    def look(
+        self,
+        prompts: Iterable[str] | str | None = None,
+        *,
+        kind="active",
+        padding=32,
+        bias=0.7,
+        confidence=None,
+    ) -> list[Detection]:
         """Run one focused detection on the latest sample, or none when idle."""
         crop = self.focus(kind, padding=padding)
         if crop is None:
             return []
         if isinstance(prompts, str):
             prompts = [prompts]
-        hits = self._live().vision.detect(self.frame, prompts, region=crop, confidence=confidence)
+        hits = self._live().vision.detect(
+            self.frame, prompts, region=crop, confidence=confidence
+        )
         return self.rank(hits, kind=kind, bias=bias)
 
-    def read(self, query: str | None = None, *, kind="active", padding=32,
-             bias=0.7, **kwargs) -> list[TextHit]:
+    def read(
+        self, query: str | None = None, *, kind="active", padding=32, bias=0.7, **kwargs
+    ) -> list[TextHit]:
         """Read the latest sample, checking centres after substring slicing."""
         crop = self.focus(kind, padding=padding)
         if crop is None:
@@ -230,9 +275,14 @@ class MotionMap:
     def show(self, seconds: float = 2.0):
         """Tint static, low and hot tiles blue, amber and red on the desktop."""
         from .overlay import overlay
+
         ov = overlay()
         ov.clear()
-        for kind, color in (("static", "#3186ff"), ("low", "#ffb627"), ("hot", "#ff334f")):
+        for kind, color in (
+            ("static", "#3186ff"),
+            ("low", "#ffb627"),
+            ("hot", "#ff334f"),
+        ):
             for region in self.regions(kind):
                 ov.rect(region, color=color, alpha=110, fill_alpha=75)
         ov.present()

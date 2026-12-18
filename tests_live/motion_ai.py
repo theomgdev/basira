@@ -1,4 +1,5 @@
 """Optional real model check using a generated sign and Ultralytics' local fixture."""
+
 from pathlib import Path
 import time
 
@@ -19,7 +20,9 @@ def scene(image):
 
 
 sign = Image.new("RGB", (440, 128), "white")
-ImageDraw.Draw(sign).text((30, 18), "READY", font=ImageFont.truetype("arial.ttf", 70), fill="black")
+ImageDraw.Draw(sign).text(
+    (30, 18), "READY", font=ImageFont.truetype("arial.ttf", 70), fill="black"
+)
 t = time.perf_counter()
 words = scene(sign).read("READY")
 assert words and words[0].center.x > 380, words

@@ -1,4 +1,5 @@
 """Run from the repo with python -m tests_live.motion_window. No input events."""
+
 import time
 import tkinter as tk
 

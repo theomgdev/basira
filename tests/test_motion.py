@@ -2,7 +2,17 @@ import unittest
 from unittest.mock import Mock
 
 import numpy as np
-from basira import Detection, Frame, MotionMap, OCR, Point, Region, TextHit, TextSet, Vision
+from basira import (
+    Detection,
+    Frame,
+    MotionMap,
+    OCR,
+    Point,
+    Region,
+    TextHit,
+    TextSet,
+    Vision,
+)
 
 
 def frame(img, x=-8):
@@ -29,7 +39,9 @@ class MotionTests(unittest.TestCase):
 
     def test_edge_and_merge(self):
         self.m.update(frame(self.b))
-        self.assertEqual(self.m.regions("low"), [Region(-4, 10, 4, 8), Region(4, 18, 1, 1)])
+        self.assertEqual(
+            self.m.regions("low"), [Region(-4, 10, 4, 8), Region(4, 18, 1, 1)]
+        )
         self.assertEqual(self.m.focus(padding=99), self.m.bounds)
         self.assertEqual(self.m.focus(), Region(-4, 10, 9, 9))
         self.assertFalse(self.m.allows((5, 18), "static"))
@@ -71,8 +83,8 @@ class MotionTests(unittest.TestCase):
 
     def test_soft_and_hard(self):
         m = self.m.update(frame(self.b)).update(frame(self.a))
-        still = Detection("a", .95, Region(-8, 10, 2, 2))
-        moving = Detection("b", .6, Region(-4, 10, 2, 2))
+        still = Detection("a", 0.95, Region(-8, 10, 2, 2))
+        moving = Detection("b", 0.6, Region(-4, 10, 2, 2))
         hits = [still, moving]
         self.assertEqual(m.rank(hits, bias=0), hits)
         self.assertEqual(m.rank(hits), hits[::-1])
@@ -87,8 +99,12 @@ class MotionTests(unittest.TestCase):
         m.update(frame(self.b))
         source.vision.detect.return_value = []
         m.look("bus", padding=0)
-        source.vision.detect.assert_called_once_with(m.frame, ["bus"], region=m.focus(), confidence=None)
-        source.ocr.read.return_value = TextSet([TextHit("AB", .8, Region(-8, 10, 8, 4))], 1, "en", 0)
+        source.vision.detect.assert_called_once_with(
+            m.frame, ["bus"], region=m.focus(), confidence=None
+        )
+        source.ocr.read.return_value = TextSet(
+            [TextHit("AB", 0.8, Region(-8, 10, 8, 4))], 1, "en", 0
+        )
         self.assertFalse(m.read("A"))
         self.assertTrue(m.read("B"))
         source.grab.assert_not_called()
@@ -100,7 +116,7 @@ class MotionTests(unittest.TestCase):
         ocr._get_engine = Mock(return_value=engine)
         ocr.read(f)
         ocr.read(f)
-        ocr.read(f, confidence=.99)
+        ocr.read(f, confidence=0.99)
         ocr.read(frame(self.b))
         self.assertEqual(engine.call_count, 3)
         vision = Vision()
@@ -112,8 +128,15 @@ class MotionTests(unittest.TestCase):
         self.assertEqual(model.predict.call_count, 2)
 
     def test_validation(self):
-        for opts in (dict(stride=0), dict(alpha=0), dict(coverage=2), dict(quiet=.9),
-                     dict(tile=3), dict(tolerance=-2), dict(within=(1, 2, 0, 5))):
+        for opts in (
+            dict(stride=0),
+            dict(alpha=0),
+            dict(coverage=2),
+            dict(quiet=0.9),
+            dict(tile=3),
+            dict(tolerance=-2),
+            dict(within=(1, 2, 0, 5)),
+        ):
             with self.assertRaises(ValueError):
                 MotionMap(**opts)
         with self.assertRaises(ValueError):
@@ -129,11 +152,13 @@ class MotionTests(unittest.TestCase):
             b = rng.integers(0, 30, (h, w, 4), dtype=np.uint8)
             m.update(frame(a)).update(frame(b))
             changed = (np.abs(a[..., :3].astype(int) - b[..., :3]) > 12).any(axis=2)
-            expected = [[changed[y:y+6:2, x:x+6:2].mean() for x in range(0, w, 6)]
-                        for y in range(0, h, 6)]
+            expected = [
+                [changed[y : y + 6 : 2, x : x + 6 : 2].mean() for x in range(0, w, 6)]
+                for y in range(0, h, 6)
+            ]
             np.testing.assert_allclose(m.heat, expected)
             seen = np.zeros((h, w), int)
             for kind in ("static", "low", "hot"):
                 for x, y, rw, rh in m.regions(kind):
-                    seen[y-10:y-10+rh, x+8:x+8+rw] += 1
+                    seen[y - 10 : y - 10 + rh, x + 8 : x + 8 + rw] += 1
             np.testing.assert_array_equal(seen, 1)
