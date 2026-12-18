@@ -1,0 +1,20 @@
+name: Feature request
+description: Propose a specific improvement to Basira
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What task are you trying to automate?
+      description: Describe the current friction and any workaround.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How would you like to use it?
+      description: A short Python snippet or plain language is fine.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How could we verify it works?
+      description: Include a success case and a case where no action should be taken.

@@ -1,0 +1,8 @@
+body:
+  - type: textarea
+    attributes:
+      label: What are you trying to do?
+      description: Include the smallest example you can share without exposing personal data.
+  - type: input
+    attributes:
+      label: Windows, Python and Basira versions

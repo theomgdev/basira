@@ -1,51 +1,68 @@
-# BASIRA
+# Basira · بصيرة
 
-**بصيرة** — *insight: seeing a thing and grasping what it is.*
+**Python desktop automation for Windows.** Locate objects by name, read visible text, watch what changes and control applications from one API.
 
-Desktop automation where you **name what you want** instead of guessing where it is.
+[![Windows CI](https://github.com/theomgdev/basira/actions/workflows/ci.yml/badge.svg)](https://github.com/theomgdev/basira/actions/workflows/ci.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.9%E2%80%933.14-24518a)](pyproject.toml)
+
+[Interactive demo](https://theomgdev.github.io/basira/) · [Wiki](https://github.com/theomgdev/basira/wiki) · [24 recipes](recipes/) · [Discussions](https://github.com/theomgdev/basira/discussions) · [Releases](https://github.com/theomgdev/basira/releases)
+
+## Start in a minute
+
+On Windows, install from GitHub with Python and Git. The core needs only NumPy. No account, API key or model download is required for capture, motion, pixels, windows or input.
+
+```powershell
+python -m pip install "basira @ git+https://github.com/theomgdev/basira.git"
+```
+
+Scroll a window in the top left of your desktop while this runs. The overlay shows static areas in blue, occasional changes in amber and frequent changes in red. This script sends no input.
 
 ```python
 from basira import auto
 
-auto.click("cat")                    # finds a cat on screen, clicks it
-auto.click("submit button")          # words, not coordinates
-auto.drag("red card", "discard pile")
+watch = auto.motion((0, 0, 800, 480)).sample(frames=24)
+print(watch.regions("hot"))
+watch.show()
+auto.wait(2.1)
 ```
 
-In classical usage `basar` is bare sight; `basira` is sight that *understands*. That is exactly the split in this library: the pixel layer sees colours, the vision layer sees a cat.
+Prefer a repeatable demo? Clone the repository, install with `python -m pip install -e .` and run `python -m recipes.heatmap`. [Quickstart](https://github.com/theomgdev/basira/wiki/Quickstart) includes environment setup.
 
----
+## Add local AI when you need it
 
-## Why
-
-AutoIt got one thing profoundly right: automation should be writable by someone who is not a programmer. It also left one thing unsolved — scripts are written in coordinates and raw pixel colours, so they break the moment a window moves, a theme changes, or a display scales.
-
-Basira keeps AutoIt's simplicity and replaces the brittle part. Under the hood: Win32 at its latency floor, [Ultralytics YOLOE](https://docs.ultralytics.com/models/yoloe) (*Real-Time Seeing Anything*) for open-vocabulary detection — the class list is a text prompt at inference time, so there is no training step and no fixed vocabulary.
+From the checkout install `python -m pip install ".[ocr]"`, `".[vision]"` or `".[all]"`. Optional engines may download models on first use. Their terms and Python support vary. Basira's MIT license covers the Basira code.
 
 ```python
-# The brittle way (every other library)
-auto.click(847, 392)          # what was at 847,392? nobody knows in six months
+from basira import auto
 
-# The Basira way
-auto.click("play button")     # survives moves, themes, resolutions
+panel = (0, 0, 960, 540)
+print(auto.find_text("Save", within=panel))  # OCR
+print(auto.see("bicycle", within=panel))     # open-vocabulary vision
 ```
 
----
+## Focus on change
 
-## Install
-
-```bash
-pip install basira              # pixels, input, windows — pure ctypes, ~300 KB
-pip install 'basira[vision]'    # + open-vocabulary object detection (YOLOE-26)
-pip install 'basira[ocr]'       # + real-time 80+ language screen OCR (RapidOCR)
-pip install 'basira[all]'       # everything
+```python
+# Ignore a fixed toolbar, then read a changing status on the same frame.
+watch = auto.motion((0, 0, 960, 540), exclude=[(0, 0, 960, 48)])
+for _ in range(30):
+    watch.update()
+    for hit in watch.read("Ready"):
+        print(hit.center, watch.score(hit))
+    auto.wait(0.1)
 ```
 
-The vision layer is **optional on purpose**. Without it every pixel, input and window API still works; only the word-based calls raise, with the install hint attached.
+- **Skip idle work** with `watch.look("parcel")` or `watch.read()`. Both return ranked lists, use one padded crop and skip inference when the selected mask is empty.
+- **Prefer motion softly** with `watch.rank(detections, bias=0.6)`. Quiet candidates stay eligible.
+- **Control the geometry** with `watch.mask("low")`, `watch.regions("static")`, `watch.allows(hit, "hot")` or `watch.heat`. Exclusions remove intersecting tiles. A crop may still include gaps.
+- **Follow a window** with `auto.motion(window)`. Check that the window exists first. Passing None selects the desktop.
 
----
+Motion measures pixel changes. It cannot identify an avatar or guarantee a safe click. [Tuning, replay and benchmarks](https://github.com/theomgdev/basira/wiki/Motion) · [Periodic rechecks](recipes/fallback.py)
 
-## The API
+## Explore the API
+
+Examples below illustrate individual calls. Input methods control the real desktop. Check the active window and inspect candidates before acting. [Windows and input](https://github.com/theomgdev/basira/wiki/Windows-and-input)
 
 ### Seeing
 
@@ -68,13 +85,13 @@ Regions compose, which is how you say *"the one in the left panel"*:
 
 ```python
 player = auto.region("video player")
-auto.click("play button", within=player)
+if player: auto.click("play button", within=player)
 
-chrome = auto.find("Chrome").client_rect
-auto.click("close tab", within=chrome)
+chrome = auto.find("Chrome")
+if chrome: auto.click("close tab", within=chrome.client_rect)
 
 dialog = auto.region("dialog")
-auto.look(dialog).labels()          # what's in the dialog?
+if dialog: auto.look(dialog).labels()          # what's in the dialog?
 ```
 
 ### Reading & Acting on Text (Real-Time Multilingual OCR)
@@ -125,7 +142,7 @@ auto.wait(0.001)                            # real sub-millisecond sleep
 ### Windows
 
 ```python
-w = auto.wait_window("Notepad")     # waits until actually usable, not just visible
+w = auto.wait_window("Notepad", required=True)     # waits until actually usable, not just visible
 w.activate(); w.maximize()
 w.client_rect                       # drawable area, DWM border excluded
 w.responsive()                      # is its message pump alive?
@@ -181,7 +198,7 @@ Live measurements on **Windows 11, RTX 3060 Ti, 3440x1440 @ 144 Hz, Python 3.11/
 | `auto.wait(0.001)` | **1.000 ms** | `timeBeginPeriod(1)` + spin tail (default timer is 15.6 ms) |
 | Pixel query from a frame | **0.44 us** | vectorised uint32 compare in RAM |
 | Screen read, bounded region | **6.94 ms** | = `DwmFlush()` = 1/144 s — the compositor sets this, not us |
-| Full-screen grab (5 MPx) | **29-34 ms** | max(vsync, 5 MB DIB copy) |
+| Full-screen grab (5 MPx) | **29-34 ms** | max(vsync, ~20 MB DIB copy) |
 | Unicode typing | **6 ms/char** | TSF needs >=6 ms under load or CJK codepoints merge |
 | Screen OCR (`PP-OCRv6` hybrid ORT+CUDA) | **10.9–23.5 ms** | 360x140 ROI in 13.1 ms p50 (10.9 ms min); **6.4 us** cached |
 | Open-vocabulary detection (`yoloe-26s-seg`) | **35 ms p50** | warm GPU forward pass; **1.2 us** on a cached frame |
@@ -196,7 +213,20 @@ Three findings worth stating plainly, because they shaped the architecture:
 
 ---
 
+## Community
+
+[Ask a question](https://github.com/theomgdev/basira/discussions/categories/q-a) · [Contribute](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Report a vulnerability](SECURITY.md) · [Changelog](CHANGELOG.md)
+
 ## Verification
+
+```powershell
+python -m unittest discover -s tests -v
+python -m benchmarks.motion
+python -m tests_live.motion_window  # opens a small test panel
+python -m tests_live.motion_ai      # optional models and Pillow
+```
+
+The following legacy checks interact with your desktop. Read them before running.
 
 ```bash
 python verify.py          # 55 live checks: all pass on the dev host
@@ -212,11 +242,11 @@ python vision_smoke.py    # vision layer, timings and cache behaviour
 - **Windows only.** The input and screen layers are Win32. A Linux/macOS backend is possible but does not exist.
 - **Zero-shot detection is not trained-on-your-data detection.** YOLOE lands roughly in the 22-40 mAP band on LVIS. Reach for it to cover things you cannot train for.
 - **A prompt describes appearance, not relationships.** "damaged", "left-most", "the one being carried" have no visual handle. Use `within=` for spatial constraints instead.
-- **First vision call downloads weights** (~30 MB) plus a text encoder (~254 MB), and the encoder writes a `.ts` file into the working directory. `auto.vision.status()` reports what is loaded and what it measured.
+- **First vision call downloads weights** (~30 MB) plus a text encoder (~254 MB), and the encoder is cached under `BASIRA_CACHE` or the local app data directory. `auto.vision.status()` reports what is loaded and what it measured.
 - **Large prompt sets cost latency.** Prompt embeddings are compared against region features every forward pass; the full 4,585-name vocabulary is ~89% slower than 80 names, and FLOPs counters won't warn you.
 
 ---
 
 ## License
 
-MIT © [Cahit Karahan](https://github.com/theomgdev)
+[MIT](LICENSE) © [Cahit Karahan](https://github.com/theomgdev)

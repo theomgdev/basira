@@ -1,0 +1,10 @@
+changelog:
+  categories:
+    - title: New capabilities
+      labels: [enhancement]
+    - title: Fixes
+      labels: [bug]
+    - title: Guides and examples
+      labels: [documentation, examples]
+    - title: Maintenance
+      labels: ["*"]

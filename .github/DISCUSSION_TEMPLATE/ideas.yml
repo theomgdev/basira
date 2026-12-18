@@ -1,0 +1,8 @@
+body:
+  - type: textarea
+    attributes:
+      label: Which automation should be easier?
+      description: Show the current steps and the call you wish you could write.
+  - type: textarea
+    attributes:
+      label: What should happen if the target disappears?

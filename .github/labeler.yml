@@ -1,0 +1,21 @@
+motion:
+  - changed-files:
+      - any-glob-to-any-file: ["basira/motion.py","tests/*motion*","benchmarks/motion.py"]
+ocr:
+  - changed-files:
+      - any-glob-to-any-file: ["basira/ocr.py"]
+vision:
+  - changed-files:
+      - any-glob-to-any-file: ["basira/vision.py"]
+windows:
+  - changed-files:
+      - any-glob-to-any-file: ["basira/{mouse,keyboard,_win32,screen,window,overlay}.py"]
+examples:
+  - changed-files:
+      - any-glob-to-any-file: ["recipes/**","examples.py"]
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ["**/*.md","site/**"]
+ci:
+  - changed-files:
+      - any-glob-to-any-file: [".github/**"]

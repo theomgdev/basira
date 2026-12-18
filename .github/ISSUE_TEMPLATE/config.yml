@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Usage questions
+    url: https://github.com/theomgdev/basira/discussions/categories/q-a
+    about: Ask for help with an automation or installation.
+  - name: Private security report
+    url: https://github.com/theomgdev/basira/security/advisories/new
+    about: Report a vulnerability privately.
