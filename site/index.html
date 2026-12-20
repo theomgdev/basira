@@ -11,50 +11,54 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://theomgdev.github.io/basira/social.png">
 <meta property="og:image:alt" content="Basira detects a parcel on a conveyor. Python desktop automation for Windows.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://theomgdev.github.io/basira/">
 <meta property="og:description" content="A Python library for Windows desktop automation with motion maps, local vision and OCR.">
-<meta name="theme-color" content="#f8f8f6">
+<meta name="theme-color" content="#f8f7f2">
 <link rel="stylesheet" href="./style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Basira","url":"https://theomgdev.github.io/basira/","codeRepository":"https://github.com/theomgdev/basira","programmingLanguage":"Python","runtimePlatform":"Windows","license":"https://github.com/theomgdev/basira/blob/main/LICENSE","author":{"@type":"Person","name":"Cahit Karahan"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Basira","url":"https://theomgdev.github.io/basira/","codeRepository":"https://github.com/theomgdev/basira","programmingLanguage":"Python","runtimePlatform":"Windows","license":"https://github.com/theomgdev/basira/blob/main/LICENSE","author":{"@type":"Person","name":"Cahit Karahan","url":"https://theomgdev.github.io/"}}</script>
 <script src="./demo.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="./"><img src="mark.svg" width="38" height="38" alt="">Basira</a>
+<a class="brand" href="https://theomgdev.github.io/" aria-label="Cahit Karahan"><svg width="47" height="26" viewBox="0 0 76 42" aria-hidden="true"><path fill="currentColor" d="M32 10A18 18 0 1 0 32 32l-7-5a9.5 9.5 0 1 1 0-12zM31 3h9v13L52 3h11L47 20l16 19H51L40 25v14h-9z"/><circle cx="69" cy="34.5" r="4.8" fill="#ff4a12"/></svg><span>Cahit Karahan</span></a>
+<a href="./" class="project">Basira</a>
 <a href="#recipes">Recipes</a><a href="https://github.com/theomgdev/basira/wiki">Docs</a><a class="wide" href="https://github.com/theomgdev/basira/discussions">Community</a>
 <a class="git" href="https://github.com/theomgdev/basira">GitHub ↗</a></nav></header>
 <main id="main">
 <section class="wrap hero">
 <div class="intro">
-<a class="release" href="https://github.com/theomgdev/basira/releases"><i></i> v0.2.0 &nbsp; / &nbsp; Motion maps ↗</a>
-<h1>Automate<br>what you <em>see.</em></h1>
-<p>Build Windows automations in Python. Find objects by name, read text and focus on the parts of the screen that change.</p>
-<div class="buttons"><a class="primary" href="#start">Get started <span>↓</span></a><a href="#recipes">Explore recipes</a></div>
-<div class="meta">Python 3.9+ &nbsp; · &nbsp; Windows &nbsp; · &nbsp; MIT</div>
+<div class="eyebrow">Python desktop automation &nbsp; / &nbsp; Windows</div>
+<h1>Automate<br>what you see<span>.</span></h1>
+<p>How do you read the label on a box that keeps moving? I built Basira so a Python script can find an object by name, read its text and watch for changes on screen.</p>
+<div class="buttons"><a class="primary" href="#start">Install Basira <span>↓</span></a><a class="inline" href="#recipes">Browse 24 recipes</a></div>
+<div class="meta"><a href="https://github.com/theomgdev/basira/releases">v0.2.0 ↗</a> &nbsp; · &nbsp; Python 3.9+ &nbsp; · &nbsp; MIT</div>
 </div>
-<div class="lab">
+<div class="lab" id="demo" role="region" aria-label="Interactive conveyor demo">
 <div class="controls"><div role="group" aria-label="Demo mode">
 <button data-mode="Vision" aria-pressed="true">Vision</button>
 <button data-mode="OCR" aria-pressed="false">OCR</button>
 <button data-mode="Motion" aria-pressed="false">Motion</button>
-</div><button id="pause">Pause</button></div>
-<canvas width="720" height="432" aria-label="Illustrated parcels moving on a conveyor. Switch modes to see simulated detection, text boxes or computed tile activity."></canvas>
+</div><div class="transport"><button id="step" aria-label="Pause and advance one parcel" title="Pause and advance one parcel">Next box</button><button id="pause" aria-label="Pause conveyor">Pause</button></div></div>
+<canvas role="img" width="720" height="432" aria-label="Illustrated parcels moving on a conveyor. Switch modes to see simulated detection, text boxes or computed tile activity."></canvas>
+<noscript>Enable JavaScript to try the illustrated conveyor. The setup guide and recipes work without it.</noscript>
 <div class="sample"><code id="call">auto.see("box")</code><span id="out">box</span></div>
-<div class="under"><span id="hint">Simulated detection on a sample scene</span><label for="speed">Speed</label><input id="speed" type="range" min="0" max="3" step=".25" value="1"></div>
+<div class="under"><span id="hint">Simulated detection. Try OCR to read the label.</span><label for="speed">Speed</label><input id="speed" type="range" min="0" max="3" step=".25" value="1"></div>
 </div>
 </section>
 <section class="start" id="start"><div class="wrap two">
 <div><div class="eyebrow">01 / Quickstart</div>
-<h2>Start with pixels.</h2>
-<p>Run the install command in a Windows terminal with Git and Python. Then try the Python snippet while scrolling a window in the top left of your screen.</p>
-<p>The core uses NumPy. Add the OCR or vision extra when you need local models. First use may download weights.</p>
+<h2>Watch a window change.</h2>
+<p>Run the install command in a Windows terminal with Git and Python. Then run the Python example and scroll a window in the top left of your desktop.</p>
+<p>The example highlights movement across 24 frames. It uses only the core library and NumPy. Choose the OCR or Vision extra for local models, which may download on first use.</p>
 <a class="inline" href="https://github.com/theomgdev/basira/wiki/Quickstart">Full setup guide ↗</a></div>
 <div class="terminal">
-<div class="bar"><label for="extra">Install</label><select id="extra"><option value="">Core</option><option value="[ocr]">OCR</option><option value="[vision]">Vision</option><option value="[all]">All extras</option></select><button data-copy="install">Copy</button></div>
+<div class="bar"><label for="extra">Install</label><select id="extra"><option value="">Core</option><option value="[ocr]">OCR</option><option value="[vision]">Vision</option><option value="[all]">All extras</option></select><button data-copy="install" aria-label="Copy install command">Copy</button></div>
 <pre id="install">python -m pip install "basira @ git+https://github.com/theomgdev/basira.git"</pre>
-<div class="bar">Python<button data-copy="snippet">Copy</button></div>
+<div class="bar">Python<button data-copy="snippet" aria-label="Copy Python example">Copy</button></div>
 <pre id="snippet"><b>from</b> basira <b>import</b> auto
 
 area = (0, 0, 800, 480)
@@ -97,9 +101,9 @@ auto.wait(2.1)</pre>
 <button id="more" hidden>Show all recipes ↓</button>
 </section>
 <section class="community"><div class="wrap two">
-<div><div class="eyebrow">03 / Community</div><h2>Build with us.</h2><p>Share a script, ask a question or help shape the next release. English and Turkish are welcome.</p></div>
+<div><div class="eyebrow">03 / Community</div><h2>What did you automate?</h2><p>Share a script, ask a question or help shape the next release. English and Turkish are welcome.</p></div>
 <div class="links"><a href="https://github.com/theomgdev/basira/wiki/Motion">Tune motion maps ↗</a><a href="https://github.com/theomgdev/basira/discussions">Join Discussions ↗</a><a href="https://github.com/theomgdev/basira/blob/main/CONTRIBUTING.md">Contribute to Basira ↗</a><a href="https://theomgdev.github.io/llm-edge-bench/" target="_blank" rel="noopener noreferrer">Test model decisions in LLM Edge Bench ↗</a></div>
 </div></section>
 </main>
-<footer class="wrap"><a class="brand" href="./"><img src="mark.svg" width="30" height="30" alt="">Basira</a><a href="https://github.com/theomgdev/basira/blob/main/LICENSE">MIT license</a><a href="https://github.com/theomgdev/basira/blob/main/SECURITY.md">Security</a><a href="https://theomgdev.github.io/">Cahit Karahan ↗</a></footer>
+<footer class="wrap"><a class="back" href="./"><img src="mark.svg" width="30" height="30" alt="">Basira</a><a href="https://github.com/theomgdev/basira/blob/main/LICENSE">MIT license</a><a href="https://github.com/theomgdev/basira/blob/main/SECURITY.md">Security</a><a href="https://theomgdev.github.io/">Cahit Karahan ↗</a></footer>
 </body></html>
