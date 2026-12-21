@@ -11,6 +11,6 @@ Build Windows automations in Python. Start with the pixels already on screen, th
 | Fix a blank capture or missing result | [Troubleshooting](https://github.com/theomgdev/basira/wiki/Troubleshooting) |
 | Explore working examples | [Cookbook](https://github.com/theomgdev/basira/tree/main/recipes) |
 
-[Website](https://theomgdev.github.io/basira/) · [Ask a question](https://github.com/theomgdev/basira/discussions/categories/q-a) · [Contribute](https://github.com/theomgdev/basira/blob/main/CONTRIBUTING.md)
+[Website](https://basira.cahitkarahan.com/) · [Ask a question](https://github.com/theomgdev/basira/discussions/categories/q-a) · [Contribute](https://github.com/theomgdev/basira/blob/main/CONTRIBUTING.md)
 
 These pages are maintained in [docs/wiki](https://github.com/theomgdev/basira/tree/main/docs/wiki). Open a pull request there to keep edits across syncs.

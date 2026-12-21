@@ -1,6 +1,6 @@
 # Basira · بصيرة
 
-[![Basira — Automate what you see. Open the interactive demo.](https://theomgdev.github.io/basira/social.png)](https://theomgdev.github.io/basira/)
+[![Basira — Automate what you see. Open the interactive demo.](https://basira.cahitkarahan.com/social.png)](https://basira.cahitkarahan.com/)
 
 **Python desktop automation for Windows.** Locate objects by name, read visible text, watch what changes and control applications from one API.
 
@@ -8,7 +8,7 @@
 [![MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9%E2%80%933.14-24518a)](pyproject.toml)
 
-[Interactive demo](https://theomgdev.github.io/basira/) · [Wiki](https://github.com/theomgdev/basira/wiki) · [24 recipes](recipes/) · [Discussions](https://github.com/theomgdev/basira/discussions) · [Releases](https://github.com/theomgdev/basira/releases)
+[Interactive demo](https://basira.cahitkarahan.com/) · [Wiki](https://github.com/theomgdev/basira/wiki) · [24 recipes](recipes/) · [Discussions](https://github.com/theomgdev/basira/discussions) · [Releases](https://github.com/theomgdev/basira/releases)
 
 ## Start in a minute
 

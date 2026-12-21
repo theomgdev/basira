@@ -46,7 +46,7 @@ ocr = ["rapidocr>=3.10.0", "onnxruntime>=1.18.0"]
 all = ["ultralytics>=8.4.0", "rapidocr>=3.10.0", "onnxruntime>=1.18.0"]
 
 [project.urls]
-Homepage = "https://theomgdev.github.io/basira/"
+Homepage = "https://basira.cahitkarahan.com/"
 Documentation = "https://github.com/theomgdev/basira/wiki"
 Discussions = "https://github.com/theomgdev/basira/discussions"
 Changelog = "https://github.com/theomgdev/basira/releases"
